@@ -26,7 +26,8 @@ internal readonly struct ProjectInstanceReader
         string language,
         ProjectCommandLineProvider? commandLineReader,
         MSB.Execution.ProjectInstance projectInstance,
-        MSB.Evaluation.Project? project)
+        MSB.Evaluation.Project? project,
+        string? projectFullPath = null)
     {
         Language = language;
         _commandLineProvider = commandLineReader;
@@ -36,7 +37,7 @@ internal readonly struct ProjectInstanceReader
         // The ProjectInstance we get from BuildResult.ProjectStateAfterBuild returns a limited ProjectInstance that
         // only has MSBuild properties and items available; in this case the ProjectInstance.FullPath will be an empty string.
         // Since in the out-of-process build case we will still have the project evaluation, we can get the full path from there.
-        _projectFullPath = Project?.FullPath ?? _projectInstance.FullPath;
+        _projectFullPath = projectFullPath ?? Project?.FullPath ?? _projectInstance.FullPath;
         Contract.ThrowIfTrue(string.IsNullOrEmpty(_projectFullPath));
         _projectDirectory = PathUtilities.EnsureTrailingSeparator(PathUtilities.GetDirectoryName(_projectFullPath));
     }
